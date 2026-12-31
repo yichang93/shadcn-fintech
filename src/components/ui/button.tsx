@@ -40,6 +40,7 @@ const buttonVariants = cva(
   }
 )
 
+/** Use one default Button for the main action on a screen. Use outline for secondary actions, ghost for quiet utilities and destructive for removal. Give icon-only buttons an accessible name. Never add an Apply button for a single instant filter. */
 function Button({
   className,
   variant = "default",

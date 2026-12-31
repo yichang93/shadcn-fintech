@@ -24,6 +24,7 @@ interface TransactionFiltersProps {
   categories: string[]
 }
 
+/** Use the existing controlled search, category, status and type controls together on Transactions. Change only the requested filter and retain the other values. Use all to clear a category, status or type. Keep state in the parent page. The useArgs helper belongs only in stories. Do not add a separate submit step. */
 export function TransactionFilters({
   search,
   setSearch,

@@ -11,6 +11,7 @@ const styles = {
   failed: "bg-failed-surface text-failed",
 } satisfies Record<Status, string>
 
+/** Use StatusBadge for completed, pending, scheduled or failed transactions and transfers. Pass the lowercase status. Keep the readable label and the shared semantic colours independent of the amount direction. */
 export function StatusBadge({ status }: { status: Status }) {
   return (
     <Badge variant="outline" className={styles[status]}>

@@ -6,6 +6,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
+/** Choose one value from a fixed set. Compose SelectTrigger, SelectValue, SelectContent and SelectItem inside Select. Give the trigger an accessible name and show an explicit reset option such as All statuses. Apply changes immediately with onValueChange. */
 const Select = SelectPrimitive.Root
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {

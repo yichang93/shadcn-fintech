@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/** Compare records with TableHeader and TableBody inside Table. Use TableHead for labels. Right-align signed amounts with tabular figures. Keep headers visible for empty results and span the message across all columns. */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div

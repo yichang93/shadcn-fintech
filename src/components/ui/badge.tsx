@@ -27,6 +27,7 @@ const badgeVariants = cva(
   }
 )
 
+/** Use Badge for short, non-interactive labels such as a category or count. Use StatusBadge for financial states. Use a Button for an interactive filter. */
 function Badge({
   className,
   variant = "default",

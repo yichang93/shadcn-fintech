@@ -3,6 +3,7 @@ import { Input as InputPrimitive } from "@base-ui/react/input"
 
 import { cn } from "@/lib/utils"
 
+/** Use Input for free text, search or numeric entry. Provide a visible label or aria-label. Apply transaction search as the user types. For errors, set aria-invalid and connect the explanation with aria-describedby. */
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <InputPrimitive
