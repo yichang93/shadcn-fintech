@@ -45,11 +45,12 @@ export function AccountsPageClient() {
         {filterTabs.map((tab) => (
           <button
             key={tab.value}
+            aria-pressed={selectedType === tab.value}
             onClick={() => setSelectedType(tab.value)}
             className={cn(
               "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
               selectedType === tab.value
-                ? "bg-primary text-primary-foreground"
+                ? "bg-filter-selected text-filter-label"
                 : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
             )}
           >

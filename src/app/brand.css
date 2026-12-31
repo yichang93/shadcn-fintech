@@ -1,0 +1,133 @@
+/* The upstream theme in globals.css remains the fallback for comparison. */
+:root {
+  --action: var(--primary);
+  --on-action: var(--primary-foreground);
+  --action-hover: color-mix(in oklab, var(--action) 88%, var(--background));
+  --action-pressed: color-mix(in oklab, var(--action) 80%, var(--background));
+  --income: var(--color-emerald-500);
+  --expense: var(--color-rose-500);
+  --completed: var(--primary-foreground);
+  --completed-surface: var(--primary);
+  --pending: var(--color-amber-500);
+  --pending-surface: transparent;
+  --failed: var(--destructive);
+  --failed-surface: color-mix(in oklab, var(--failed) 10%, transparent);
+  --filter-selected: var(--action);
+  --filter-label: var(--on-action);
+  --button-fill: var(--action);
+  --button-label: var(--on-action);
+  --series-main: var(--primary);
+  --series-comparison: var(--muted-foreground);
+}
+:root.dark {
+  --pending: var(--color-amber-400);
+}
+
+:root[data-brand="cyan"] {
+  --brand: var(--color-cyan-300);
+  --action: var(--brand);
+  --on-action: var(--color-slate-950);
+  --action-hover: var(--color-cyan-200);
+  --action-pressed: var(--color-cyan-400);
+  --background: var(--color-slate-50);
+  --foreground: var(--color-slate-950);
+  --card: var(--color-white);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--color-cyan-800);
+  --primary-foreground: var(--color-white);
+  --muted: var(--color-slate-100);
+  --muted-foreground: var(--color-slate-600);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--color-cyan-100);
+  --accent-foreground: var(--color-cyan-950);
+  --border: var(--color-slate-200);
+  --input: var(--color-slate-500);
+  --ring: var(--color-cyan-700);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--action);
+  --sidebar-primary-foreground: var(--on-action);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --radius: 0.75rem;
+  --income: var(--color-emerald-800);
+  --expense: var(--color-rose-800);
+  --completed: var(--color-emerald-800);
+  --completed-surface: var(--color-emerald-100);
+  --pending: var(--color-amber-900);
+  --pending-surface: var(--color-amber-100);
+  --failed: var(--color-rose-900);
+  --failed-surface: var(--color-rose-100);
+  --destructive: var(--color-rose-700);
+  --chart-1: var(--color-cyan-700);
+  --chart-2: var(--color-violet-600);
+  --chart-3: var(--color-orange-700);
+  --chart-4: var(--color-teal-700);
+  --chart-5: var(--color-pink-700);
+  --series-main: var(--chart-1);
+  --series-comparison: var(--chart-2);
+}
+
+:root.dark[data-brand="cyan"] {
+  --background: var(--color-slate-950);
+  --foreground: var(--color-slate-50);
+  --card: var(--color-slate-900);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-action);
+  --muted: var(--color-slate-800);
+  --muted-foreground: var(--color-slate-300);
+  --accent: var(--color-cyan-950);
+  --accent-foreground: var(--color-cyan-100);
+  --border: var(--color-slate-700);
+  --input: var(--color-slate-400);
+  --ring: var(--brand);
+  --income: var(--color-emerald-300);
+  --expense: var(--color-rose-300);
+  --completed: var(--color-emerald-200);
+  --completed-surface: var(--color-emerald-950);
+  --pending: var(--color-amber-200);
+  --pending-surface: var(--color-amber-950);
+  --failed: var(--color-rose-200);
+  --failed-surface: var(--color-rose-950);
+  --destructive: var(--color-rose-400);
+  --chart-1: var(--brand);
+  --chart-2: var(--color-violet-400);
+  --chart-3: var(--color-orange-400);
+  --chart-4: var(--color-teal-400);
+  --chart-5: var(--color-pink-400);
+}
+
+@theme inline {
+  --color-button-fill: var(--button-fill);
+  --color-button-label: var(--button-label);
+  --color-action-hover: var(--action-hover);
+  --color-action-pressed: var(--action-pressed);
+  --color-filter-selected: var(--filter-selected);
+  --color-filter-label: var(--filter-label);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-completed: var(--completed);
+  --color-completed-surface: var(--completed-surface);
+  --color-pending: var(--pending);
+  --color-pending-surface: var(--pending-surface);
+  --color-failed: var(--failed);
+  --color-failed-surface: var(--failed-surface);
+}
+
+@layer utilities {
+  :root.dark[data-brand="cyan"] :is([data-slot="input"], [data-slot="select-trigger"]) {
+    background-color: var(--card);
+  }
+  :root[data-brand="cyan"] :is(button, input, [role="combobox"], a):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  :root[data-brand="cyan"] input[type="checkbox"] {
+    accent-color: var(--primary);
+  }
+}

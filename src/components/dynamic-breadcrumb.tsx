@@ -13,6 +13,7 @@ import {
 
 const labelMap: Record<string, string> = {
   dashboard: "Dashboard",
+  foundations: "Foundations",
   accounts: "Accounts",
   transactions: "Transactions",
   transfers: "Transfers",

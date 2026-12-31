@@ -27,11 +27,11 @@ import { ArrowDownLeftIcon, ArrowUpRightIcon } from "lucide-react"
 const chartConfig = {
   moneyIn: {
     label: "Money In",
-    color: "var(--color-primary)",
+    color: "var(--series-main)",
   },
   moneyOut: {
     label: "Money Out",
-    color: "var(--color-muted-foreground)",
+    color: "var(--series-comparison)",
   },
 } satisfies ChartConfig
 
@@ -139,14 +139,13 @@ export function MoneyMovement() {
             />
             <Bar
               dataKey="moneyIn"
-              fill="var(--color-primary)"
+              fill="var(--series-main)"
               radius={[6, 6, 0, 0]}
               maxBarSize={24}
             />
             <Bar
               dataKey="moneyOut"
-              fill="var(--color-muted-foreground)"
-              fillOpacity={0.25}
+              fill="var(--series-comparison)"
               radius={[6, 6, 0, 0]}
               maxBarSize={24}
             />

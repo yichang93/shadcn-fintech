@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/empty-state"
 
 import { cn } from "@/lib/utils"
 import type { TransferRecord } from "@/data/seed"
-import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
 
 interface TransferListProps {
@@ -21,25 +21,6 @@ const fmt = (n: number) =>
     currency: "USD",
     minimumFractionDigits: 2,
   }).format(n)
-
-function statusBadge(status: TransferRecord["status"]) {
-  switch (status) {
-    case "completed":
-      return <Badge variant="default">Completed</Badge>
-    case "pending":
-      return (
-        <Badge variant="outline" className="text-amber-500 dark:text-amber-400">
-          Pending
-        </Badge>
-      )
-    case "scheduled":
-      return (
-        <Badge variant="outline" className="text-amber-500 dark:text-amber-400">
-          Scheduled
-        </Badge>
-      )
-  }
-}
 
 export function TransferList({ transfers, onCancel }: TransferListProps) {
   return (
@@ -98,9 +79,9 @@ export function TransferList({ transfers, onCancel }: TransferListProps) {
                 <p
                   className={cn(
                     "tabular-nums text-sm font-semibold",
-                    transfer.type === "sent" && "text-rose-500",
-                    transfer.type === "received" && "text-emerald-500",
-                    transfer.type === "scheduled" && "text-amber-500"
+                    transfer.type === "sent" && "text-expense",
+                    transfer.type === "received" && "text-income",
+                    transfer.type === "scheduled" && "text-pending"
                   )}
                 >
                   {transfer.type === "sent" && "-"}
@@ -112,7 +93,7 @@ export function TransferList({ transfers, onCancel }: TransferListProps) {
 
               {/* Status badge */}
               <div className="hidden shrink-0 sm:block">
-                {statusBadge(transfer.status)}
+                <StatusBadge status={transfer.status} />
               </div>
 
               {/* Cancel button for scheduled */}

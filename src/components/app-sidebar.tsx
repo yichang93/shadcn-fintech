@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/sidebar"
 import {
   LayoutDashboardIcon,
+  PaletteIcon,
   WalletIcon,
   ArrowLeftRightIcon,
   CreditCardIcon,
@@ -58,6 +59,7 @@ const data = {
     { title: "Sign Up", url: "/sign-up", icon: <UserPlusIcon /> },
   ],
   navSecondary: [
+    { title: "Foundations", url: "/foundations", icon: <PaletteIcon /> },
     { title: "Notifications", url: "/notifications", icon: <BellIcon /> },
     { title: "Settings", url: "/settings", icon: <SettingsIcon /> },
     { title: "Help & Support", url: "/support", icon: <LifeBuoyIcon /> },

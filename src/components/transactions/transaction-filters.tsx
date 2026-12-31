@@ -43,6 +43,7 @@ export function TransactionFilters({
       <div className="relative w-full sm:min-w-[200px] sm:flex-1">
         <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
+          aria-label="Search transactions"
           placeholder="Search transactions..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -51,12 +52,13 @@ export function TransactionFilters({
       </div>
 
       {/* Category */}
-      <Select
-        value={categoryFilter}
-        onValueChange={(v) => v && setCategoryFilter(v)}
-      >
-        <SelectTrigger>
-          <SelectValue placeholder="Category" />
+      <Select value={categoryFilter} onValueChange={(v) => v && setCategoryFilter(v)}>
+        <SelectTrigger aria-label="Category">
+          <SelectValue>
+            {categoryFilter === "all"
+              ? "All categories"
+              : categoryFilter[0].toUpperCase() + categoryFilter.slice(1)}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">All Categories</SelectItem>
@@ -69,12 +71,13 @@ export function TransactionFilters({
       </Select>
 
       {/* Status */}
-      <Select
-        value={statusFilter}
-        onValueChange={(v) => v && setStatusFilter(v)}
-      >
-        <SelectTrigger>
-          <SelectValue placeholder="Status" />
+      <Select value={statusFilter} onValueChange={(v) => v && setStatusFilter(v)}>
+        <SelectTrigger aria-label="Status">
+          <SelectValue>
+            {statusFilter === "all"
+              ? "All statuses"
+              : statusFilter[0].toUpperCase() + statusFilter.slice(1)}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">All Statuses</SelectItem>
@@ -89,11 +92,12 @@ export function TransactionFilters({
         {typeOptions.map((opt) => (
           <button
             key={opt}
+            aria-pressed={typeFilter === opt}
             onClick={() => setTypeFilter(opt)}
             className={cn(
               "rounded-md px-3 py-1 text-sm font-medium capitalize transition-colors",
               typeFilter === opt
-                ? "bg-primary text-primary-foreground"
+                ? "bg-filter-selected text-filter-label"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >

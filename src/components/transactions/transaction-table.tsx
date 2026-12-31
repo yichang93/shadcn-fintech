@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils"
 import type { FullTransaction } from "@/data/seed"
 import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
 import {
   Table,
@@ -38,21 +39,6 @@ const fmt = (n: number) =>
     currency: "USD",
     minimumFractionDigits: 2,
   }).format(Math.abs(n))
-
-function statusBadge(status: FullTransaction["status"]) {
-  switch (status) {
-    case "completed":
-      return <Badge variant="default">Completed</Badge>
-    case "pending":
-      return (
-        <Badge variant="outline" className="text-amber-500 dark:text-amber-400">
-          Pending
-        </Badge>
-      )
-    case "failed":
-      return <Badge variant="destructive">Failed</Badge>
-  }
-}
 
 export function TransactionTable({
   transactions,
@@ -86,7 +72,7 @@ export function TransactionTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
       <div className="overflow-x-auto">
       <Table>
         <TableHeader>
@@ -94,6 +80,7 @@ export function TransactionTable({
             <TableHead className="w-10 pl-3">
               <input
                 type="checkbox"
+                aria-label="Select all visible transactions"
                 checked={allSelected}
                 ref={(el) => {
                   if (el) el.indeterminate = someSelected
@@ -160,7 +147,7 @@ function TransactionRow({
       <TableRow
         className={cn(
           "group cursor-pointer",
-          isSelected && "bg-muted/50",
+          isSelected && "bg-accent text-accent-foreground",
           isExpanded && "border-b-0"
         )}
         onClick={onToggleExpand}
@@ -168,6 +155,7 @@ function TransactionRow({
         <TableCell className="pl-3">
           <input
             type="checkbox"
+            aria-label={`Select ${tx.merchant} ${tx.transactionId}`}
             checked={isSelected}
             onChange={onToggleSelect}
             onClick={(e) => e.stopPropagation()}
@@ -204,7 +192,7 @@ function TransactionRow({
           <span
             className={cn(
               "tabular-nums text-sm font-semibold",
-              tx.type === "income" ? "text-emerald-500" : "text-foreground"
+              tx.type === "income" ? "text-income" : "text-expense"
             )}
           >
             {tx.type === "income" ? "+" : "-"}
@@ -217,7 +205,7 @@ function TransactionRow({
         </TableCell>
 
         <TableCell className="hidden lg:table-cell">
-          {statusBadge(tx.status)}
+          <StatusBadge status={tx.status} />
         </TableCell>
 
         <TableCell>

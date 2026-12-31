@@ -45,11 +45,11 @@ function SquareDot({ cx, cy, fill, opacity = 1, size = 6 }: DotProps & { size?: 
 const chartConfig = {
   currentYear: {
     label: "Current Year",
-    color: "var(--color-primary)",
+    color: "var(--series-main)",
   },
   lastYear: {
     label: "Last Year",
-    color: "var(--color-muted-foreground)",
+    color: "var(--series-comparison)",
   },
 } satisfies ChartConfig
 
@@ -95,14 +95,14 @@ export function FinancialOverview() {
           </CardTitle>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-primary" />
+              <span className="size-2 rounded-full bg-[var(--series-main)]" />
               Current Year{" "}
               <span className="font-medium text-foreground">
                 ${totals.current.toLocaleString()}
               </span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-muted-foreground/40" />
+              <span className="size-2 rounded-full bg-[var(--series-comparison)]" />
               Last Year{" "}
               <span className="font-medium text-foreground">
                 ${totals.last.toLocaleString()}
@@ -156,12 +156,12 @@ export function FinancialOverview() {
               <linearGradient id="fillCurrent" x1="0" y1="0" x2="0" y2="1">
                 <stop
                   offset="0%"
-                  stopColor="var(--color-primary)"
+                  stopColor="var(--series-main)"
                   stopOpacity={0.2}
                 />
                 <stop
                   offset="100%"
-                  stopColor="var(--color-primary)"
+                  stopColor="var(--series-main)"
                   stopOpacity={0}
                 />
               </linearGradient>
@@ -201,20 +201,20 @@ export function FinancialOverview() {
             <Area
               dataKey="lastYear"
               type="linear"
-              stroke="var(--color-muted-foreground)"
-              strokeOpacity={0.3}
+              stroke="var(--series-comparison)"
+              strokeDasharray="5 4"
               strokeWidth={1.5}
               fill="transparent"
-              dot={<SquareDot fill="var(--color-muted-foreground)" opacity={0.3} size={5} />}
+              dot={<SquareDot fill="var(--series-comparison)" size={5} />}
             />
             <Area
               dataKey="currentYear"
               type="linear"
-              stroke="var(--color-primary)"
+              stroke="var(--series-main)"
               strokeWidth={2}
               fill="url(#fillCurrent)"
-              dot={<SquareDot fill="var(--color-primary)" size={6} />}
-              activeDot={<SquareDot fill="var(--color-primary)" size={9} />}
+              dot={<SquareDot fill="var(--series-main)" size={6} />}
+              activeDot={<SquareDot fill="var(--series-main)" size={9} />}
             />
           </AreaChart>
         </ChartContainer>

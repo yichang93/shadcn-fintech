@@ -41,9 +41,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-brand="cyan"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased font-sans`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `try { if (localStorage.getItem("fintech-brand") === "original") document.documentElement.dataset.brand = "original" } catch {}` }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <TooltipProvider>{children}</TooltipProvider>

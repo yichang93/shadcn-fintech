@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button"
 
 const emptySubscribe = () => () => {}
 const useIsMounted = () =>
-  useSyncExternalStore(emptySubscribe, () => true, () => false)
+  useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
 
 function ContrastIcon({ className }: { className?: string }) {
   return (
@@ -53,6 +57,36 @@ export function ThemeToggle() {
     >
       <ContrastIcon className="size-[18px]" />
       <span className="sr-only">Toggle theme</span>
+    </Button>
+  )
+}
+
+export function BrandToggle() {
+  function toggleBrand() {
+    const root = document.documentElement
+    const brand = root.dataset.brand === "cyan" ? "original" : "cyan"
+    root.dataset.brand = brand
+    try {
+      localStorage.setItem("fintech-brand", brand)
+    } catch {
+      // A storage restriction only affects persistence.
+    }
+  }
+
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={toggleBrand}
+      title="Switch between Cyan and Original"
+    >
+      <span className="size-3 rounded-full bg-button-fill ring-1 ring-foreground/20" />
+      <span className="in-[[data-brand=original]]:hidden">
+        Cyan<span className="sr-only">, switch to Original</span>
+      </span>
+      <span className="in-[[data-brand=cyan]]:hidden">
+        Original<span className="sr-only">, switch to Cyan</span>
+      </span>
     </Button>
   )
 }

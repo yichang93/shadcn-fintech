@@ -35,8 +35,8 @@ export function AccountSummary({ accounts }: AccountSummaryProps) {
       label: "Total Change",
       value: `${isPositive ? "+" : "-"}${fmt(totalChange)}`,
       icon: isPositive ? TrendingUpIcon : TrendingDownIcon,
-      color: isPositive ? "text-emerald-500" : "text-rose-500",
-      bg: isPositive ? "bg-emerald-500/10" : "bg-rose-500/10",
+      color: isPositive ? "text-income" : "text-expense",
+      bg: isPositive ? "bg-income/10" : "bg-expense/10",
     },
     {
       label: "Linked Accounts",
