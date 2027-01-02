@@ -46,3 +46,17 @@ for (const [id, props] of Object.entries(required)) {
 console.log(
   `Verified guidance and imports for ${Object.keys(required).length} components and ${count} story snippets.`
 )
+
+const guidance = read(new URL("manifests/docs.json", base)).docs[
+  "guidelines-design-decisions--docs"
+]
+assert(guidance, "Missing decision guidelines")
+const { content } = resolve(guidance.mdx)
+for (const id of Object.keys(required)) {
+  assert(content.includes(id), `Missing component guidance for ${id}`)
+}
+for (const action of ["Clarify", "Blocked", "Reuse", "Extend"]) {
+  assert(content.includes(`**${action}**`), `Missing decision rule for ${action}`)
+}
+assert(entries["guidelines-decision-examples--compare"], "Missing interactive examples")
+console.log("Verified decision guidelines and examples in the Storybook build.")

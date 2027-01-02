@@ -9,6 +9,7 @@
     "storybook": "storybook dev -p 6006 --host 127.0.0.1",
     "build-storybook": "storybook build",
     "check-storybook": "node scripts/check-storybook.mjs",
+    "check-decisions": "node --test scripts/check-decisions.mjs",
     "lint": "eslint"
   },
   "dependencies": {

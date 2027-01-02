@@ -42,3 +42,11 @@ pnpm check-storybook
 ```
 
 The build writes the component index to `storybook-static/manifests/components.json`. Keep the referenced service files with it. The check verifies the seven initial entries, guidance, source paths, selected props and snippets. Native input and table attributes are inherited and may be hidden by docgen. Extend the check when adding required components. Browser interaction tests run separately. The static output contains documentation and examples. The MCP endpoint runs on the development server.
+
+## C0.4 · Design decisions
+
+Start with [Design decisions](http://127.0.0.1:6006/?path=/docs/guidelines-design-decisions--docs) and [Compare](http://127.0.0.1:6006/?path=/story/guidelines-decision-examples--compare) in Storybook. MCP clients can call `docs-show` with `{"id":"guidelines-design-decisions--docs"}`. The [MDX source](../../src/stories/guidelines/Guidelines.mdx) is the same guidance available offline.
+
+Compare runs five predefined cases against [structured rules](../../src/stories/guidelines/decisions.mjs). The two supported intents are pending expenses and pending expenses over $100. A caller supplies the confirmed route, intent and any conflict with instant filtering. Free-text interpretation and live model calls are outside this example. Only Reuse and Extend show a filter preview. The simplified table and amount field are Storybook examples. The application is unchanged.
+
+Run `pnpm check-decisions` to check the rules and money boundaries without building. After `pnpm build-storybook`, run `pnpm check-storybook` to check the component and docs manifests. Open Verify Threshold in Canvas to exercise the preview with actual fixture data.

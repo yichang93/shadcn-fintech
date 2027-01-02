@@ -6,4 +6,4 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Fintech UI
 
-For UI changes, consult [Storybook](docs/design-system/storybook.md) and [the design tokens](docs/design-system/foundations.md). Reuse existing app components and inspect the target screen before adding controls. If Storybook is offline, the source examples are in `src/stories`.
+For UI changes, first read the [decision guidelines](src/stories/guidelines/Guidelines.mdx) or request `guidelines-design-decisions--docs` with Storybook MCP `docs-show`. Identify the screen, check the data and decide whether to clarify, flag a missing dependency, reuse or extend. Consult [Storybook](docs/design-system/storybook.md) and [the design tokens](docs/design-system/foundations.md). Reuse existing app components and inspect the target screen before adding controls. If Storybook is offline, the source examples are in `src/stories`.

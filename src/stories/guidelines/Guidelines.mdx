@@ -1,0 +1,53 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Guidelines/Design decisions" />
+
+# Design decisions
+
+Start with the screen the person named. A request to “show pending expenses” can require zero UI changes, one new field, or a data decision. Try [the decision examples](?path=/story/guidelines-decision-examples--compare) to see how the answer changes.
+
+## 1. Identify the screen
+
+Use the explicit route, named flow and page, or a supplied reference confirmed to match the task. Check the current component, data model, breakpoints and interactions. Treat the reference as evidence about hierarchy and behaviour. Use the design system for new UI.
+
+- **Transactions** uses `TransactionsPageClient` and `fullTransactions`. It already supports search, category, status and type. The same filtered rows drive its summary and table.
+- **Dashboard → Recent Transactions** uses `recentTransactions`. These records lack status. Never infer it from amount, category, date or a similar merchant name.
+- **Recent activity** alone is ambiguous. Ask “Do you mean the Transactions page or Recent Transactions on the Dashboard?” Leave the screen unchanged while waiting.
+
+## 2. Decide before drawing
+
+Choose one outcome and give the evidence. Apply these checks in order.
+
+1. **Clarify** if the target or requested result is unclear. Ask one question that resolves the uncertainty.
+2. **Blocked** if required data is missing. Identify the field and ask which source supplies it. Avoid fake controls and invented records.
+3. **Clarify** a significant conflict before changing behaviour, hierarchy or the scope of a flow. For example, an Apply button would change when instant filters take effect. Preserve unrelated legacy styles. Use current tokens on the changed portion.
+4. **Reuse** when existing controls meet the need. On Transactions, select Pending and Expense. Explain the steps without generating duplicate controls.
+5. **Extend** only for a missing capability. For “pending expenses over $100”, add one labelled USD amount input alongside the filters. Keep search, category, status, type, summary and table intact.
+
+## 3. Select the component
+
+Look up each component ID with `docs-show` before composing. Use its documented variants and existing app import. Keep state in the parent page.
+
+- **finance-transactionfilters** combines the existing filters. Keep them visible at zero results. Changes take effect immediately. Clearing one criterion preserves the rest.
+- **components-input** accepts free text, search or an amount. Label units, connect the error with aria-describedby and show invalid state without discarding the entry.
+- **components-select** chooses one fixed value. Include a readable reset option like All statuses. Keep the existing pressed buttons for All, Income and Expense.
+- **components-button** commits an action. Allow at most one default primary action per page. An instant filter needs none. Name icon-only buttons.
+- **components-badge** labels a category or count. Use **finance-statusbadge** for financial states. Scheduled belongs to transfers. Keep status distinct from income and expense.
+- **components-table** compares records. Preserve column order, responsive behaviour and headers. Right-align signed amounts with tabular figures. Keep overflow local to the table.
+
+## 4. Apply Cyan foundations
+
+Use the existing theme roles. The default button and selected type use the cyan.300 action fill with dark text. Use text-primary for links, text-income and text-expense for direction. Include a sign or word alongside colour. Use the shared focus ring and maintain keyboard access.
+
+Use Geist Sans, the existing type scale and Geist Mono for identifiers. Use gap-2 for controls, gap-4 between cards and gap-6 between sections. Use rounded-lg for fields and rounded-xl for cards. Avoid raw colour values, custom radii and one-off spacing. Check both themes in light and dark.
+
+## 5. Review the result
+
+For the USD example, compare absolute expense amounts in cents using strictly greater than. Exclude exactly $100. Blank clears only the threshold. Reject negative amounts, non-numeric input and more than two decimal places. In the example, invalid input suspends the amount condition and shows an error.
+
+- Pending and Expense return Notion and Delta Airlines, total out $399.
+- Over $100 leaves Delta Airlines, count 1, total out $389, total in $0 and largest $389.
+- Clearing the threshold restores both rows. An unmatched search keeps filters available.
+- Check keyboard focus and accessible names, then review at 375, 768 and 1440 pixels. Preserve selection and export behaviour unless the task explicitly changes their scope.
+
+Report the target, evidence, decision, reused components, proposed change and checks performed. For Clarify or Blocked, ask the question and stop before generating UI. Distinguish a proposed example from a shipped feature.
