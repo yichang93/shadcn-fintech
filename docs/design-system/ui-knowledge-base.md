@@ -21,7 +21,7 @@ The Chrome extension captures a full vertical page and its DOM hierarchy. Storyb
 
 Use a dedicated Supabase project with email/password Auth. The migration assumes the standard Supabase Auth and Storage schemas. Check for existing permissive Storage policies before using an existing project. This workspace has a single team, with read and append access for all members.
 
-1. Apply [the migration](../../supabase/migrations/20270102000100_uikb.sql) once using the Supabase migration workflow or the SQL editor. It creates a private PNG bucket, the version table with JSONB screen data, a member allowlist and row-level access policies.
+1. For a fresh project, apply [the library migration](../../supabase/migrations/20270102085411_uikb.sql) and then [the reservation migration](../../supabase/migrations/20270102085613_uikb_reservations.sql) once using the Supabase migration workflow or the SQL editor. It creates a private PNG bucket, the version table with JSONB screen data, a member allowlist and row-level access policies.
 2. Create or invite users in Supabase Auth and set up their passwords. A project administrator adds each authorised Auth user UUID to the allowlist. Substitute the actual UUID in the following SQL.
 
 ```sql
@@ -35,6 +35,17 @@ on conflict do nothing;
 5. Test by sharing two captures with identical labels. Only the latest appears initially. **Show older versions** reveals the other capture. Deleting a browser copy never deletes a shared version. Administrators handle retention and removal separately in Supabase.
 
 Each upload creates an immutable record with its own UUID. PNG files live in `uikb-private/{author UUID}/{capture UUID}.png`. The metadata list loads separately from the heavier tree and PNG. Failed metadata inserts trigger best-effort orphan cleanup. Check the bucket if the network drops during upload.
+
+### Reserve access before creating an account
+
+A project administrator can reserve a single email address with the SQL editor. Keep email confirmation enabled. Use only the intended member’s address. This example uses a placeholder.
+
+```sql
+insert into uikb_private.reservations(email)
+values (lower('designer@example.invalid'));
+```
+
+An administrator can create their own account under **Authentication → Users → Add user → Create new user** with their reserved address and a password chosen privately. Confirm the account email. For other people use Supabase’s invitation flow so they choose their own passwords. A reservation sends no email. It expires after seven days and is consumed once on confirmed user creation or email confirmation. For a previously confirmed user, use the direct membership step above. Remove unused reservations when revoking access. Do not put member addresses, passwords or project credentials into Git.
 
 ## Retrieve and confirm
 
