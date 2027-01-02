@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>UIKB · Screen references</title>
+    <link rel="stylesheet" href="review.css" />
+    <script type="module" src="review.js"></script>
+  </head>
+  <body>
+    <header>
+      <div><strong>UIKB</strong> Screen references</div>
+      <span>Local library</span>
+    </header>
+    <main>
+      <aside>
+        <h2>Saved screens</h2>
+        <input
+          id="find"
+          type="search"
+          aria-label="Search saved screens"
+          placeholder="Search references"
+        />
+        <div id="list"></div>
+      </aside>
+      <article>
+        <p id="message" role="status"></p>
+        <section id="editor" hidden>
+          <form id="labels">
+            <label>Flow<input id="flow" required maxlength="70" placeholder="Activity" /></label>
+            <label
+              >Screen<input id="screen" required maxlength="70" placeholder="Transactions"
+            /></label>
+            <label
+              >State<input id="state" required maxlength="70" placeholder="Pending expenses"
+            /></label>
+            <button id="save">Save locally</button>
+            <button type="button" id="discard">Discard</button>
+          </form>
+          <div id="exports" hidden>
+            <button id="json">Export JSON</button> <button id="png">Export PNG</button>
+            <button id="delete">Delete</button>
+          </div>
+          <h1 id="title"></h1>
+          <p id="info"></p>
+          <div class="split">
+            <div>
+              <div class="image">
+                <img id="shot" alt="Captured viewport" />
+                <div id="box" hidden></div>
+              </div>
+              <p>
+                Check the image and node text for sensitive content before saving or sharing. Form
+                values can appear in the screenshot.
+              </p>
+            </div>
+            <div class="panel">
+              <h2>Node hierarchy</h2>
+              <input
+                type="search"
+                id="filter"
+                aria-label="Find a node"
+                placeholder="Find a label, tag or slot"
+              />
+              <div id="nodes"></div>
+              <pre id="details"></pre>
+            </div>
+          </div>
+        </section>
+      </article>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "UIKB · Screen references",
+  "description": "Capture the active viewport and inspect its rendered hierarchy before saving a local reference.",
+  "version": "0.1.0",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": { "default_title": "Capture this viewport for review" },
+  "background": { "service_worker": "capture.js", "type": "module" },
+  "options_page": "review.html",
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+U" },
+      "description": "Capture the current screen"
+    }
+  }
+}

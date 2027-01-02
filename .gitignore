@@ -48,3 +48,8 @@ next-env.d.ts
 
 # Storybook build
 /storybook-static/
+
+# Local UIKB exports
+/.uikb/
+uikb-*.png
+uikb-*.json
