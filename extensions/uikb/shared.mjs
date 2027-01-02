@@ -1,46 +1,23 @@
 import { pngData } from "./image.mjs"
-// Talk only to the hosted project named by the user. Credentials live in this tab.
-export async function connect(project, key, email, password) {
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(project) || !/^sb_publishable_[\w-]+$/.test(key))
-    throw Error("Use a hosted Supabase URL and sb_publishable_ key.")
-  let token
-  async function request(path, method = "GET", data) {
-    const headers = { apikey: key }
-    if (token) headers.Authorization = "Bearer " + token
-    const file = data instanceof Blob
-    if (data) headers["Content-Type"] = file ? "image/png" : "application/json"
-    const res = await fetch(project + path, {
-      method,
-      headers,
-      redirect: "error",
-      cache: "no-store",
-      body: file ? data : JSON.stringify(data),
-    })
-    if (!res.ok)
-      throw Error(
-        res.status === 401
-          ? "Sign in again."
-          : res.status === 409
-            ? "This version already exists."
-            : `Supabase request failed (${res.status}). Check access and project setup.`
-      )
-    return res
-  }
-  const auth = await (
-    await request("/auth/v1/token?grant_type=password", "POST", { email, password })
-  ).json()
-  token = auth.access_token
-  const uid = auth.user.id
-  const member = await (
-    await request("/rest/v1/uikb_members?select=user_id&user_id=eq." + uid)
-  ).json()
-  if (!member.length) throw Error("This account is not a UIKB member.")
+import { authenticate } from "./session.mjs"
+export function connect(project, key, email, password, remember = false) {
+  return openLibrary({ project, key, email, password, remember })
+}
+export function restore() {
+  return openLibrary()
+}
+async function openLibrary(credentials) {
+  const auth = await authenticate(credentials)
+  if (!auth) return null
+  const { project, email, uid, id, request, logout } = auth
   const records = "/rest/v1/uikb_captures"
   const objects = "/storage/v1/object/"
   const bucket = "uikb-private/"
   return {
     project,
     email,
+    sessionId: id,
+    logout,
     async list() {
       const all = []
       for (;;) {
@@ -83,6 +60,23 @@ export async function connect(project, key, email, password) {
         await request(objects + "authenticated/" + bucket + row.author + "/" + id + ".png")
       ).blob()
       if (file.type !== "image/png") throw Error("Unexpected image type.")
+      if (row.record.schemaVersion === 2) {
+        const pending = [row.record.tree]
+        let count = 0
+        while (pending.length) {
+          const node = pending.pop()
+          if (!node?.tag) throw Error("Saved hierarchy contains an invalid node.")
+          count++
+          if (node.children) pending.push(...node.children)
+        }
+        if (count !== row.record.nodeCount)
+          throw Error("Saved hierarchy does not match the expected node count.")
+        const image = await createImageBitmap(file)
+        const { width, height } = row.record.page
+        const matches = image.width === width && image.height === height
+        image.close()
+        if (!matches) throw Error("PNG dimensions do not match the stored page.")
+      }
       const png = await pngData(file)
       return {
         ...row.record,
@@ -94,9 +88,6 @@ export async function connect(project, key, email, password) {
         capturedAt: row.captured_at,
         png,
       }
-    },
-    async logout() {
-      await request("/auth/v1/logout?scope=local", "POST")
     },
   }
 }

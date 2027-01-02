@@ -1,5 +1,6 @@
 import { suggestLabels, identity, newest, rank } from "./references.mjs"
-import { connect } from "./shared.mjs"
+import { watchSession } from "./session.mjs"
+import { connect, restore } from "./shared.mjs"
 let client,
   shared = false,
   remote = false,
@@ -150,6 +151,7 @@ function show(item, isDraft, fromTeam = false) {
     item.viewport.width + " × " + item.viewport.height,
     item.page ? "Full page · " + item.page.height + " px high" : "Viewport only",
     item.nodeCount + " nodes",
+    remote && item.schemaVersion === 2 ? "PNG dimensions and node count verified" : "",
     item.opaqueContent ? "Some content is opaque" : "",
   ]
     .filter(Boolean)
@@ -236,7 +238,11 @@ guard(async () => {
     show(item, true)
   } else message(error || "Choose a saved version or click the extension on a demo screen.")
   await refresh()
-})()
+  const session = await restore()
+  if (session) await attach(session, true)
+})().finally(() => {
+  $("login").querySelector("button").disabled = false
+})
 
 $("versions").onchange = guard(refresh)
 $("local").onclick = guard(async () => {
@@ -248,7 +254,10 @@ $("team").onclick = guard(async () => {
   await refresh()
 })
 $("refresh").onclick = guard(async () => {
-  cache = await client.list()
+  const service = client
+  const items = await service.list()
+  if (client !== service) return
+  cache = items
   shared = true
   await refresh()
 })
@@ -259,24 +268,34 @@ $("login").onsubmit = (event) => {
       key = $("key").value.trim()
     const password = $("password").value
     $("password").value = ""
-    const service = await connect(project, key, $("email").value.trim(), password)
-    cache = await service.list()
-    client = service
-    $("account").textContent = project + " · " + client.email
-    $("logout").hidden = $("sources").hidden = false
-    $("setup").hidden = true
-    $("share").hidden = remote
-    shared = true
+    const service = await connect(
+      project,
+      key,
+      $("email").value.trim(),
+      password,
+      $("remember").checked
+    )
     localStorage.setItem("uikb-project", project)
     localStorage.setItem("uikb-key", key)
-    message("Connected. Only versions you explicitly share will be uploaded.")
-    await refresh()
+    await attach(service, false)
   })()
+}
+async function attach(service, restored) {
+  client = service
+  $("account").textContent = service.project + " · " + service.email
+  $("logout").hidden = $("sources").hidden = false
+  $("setup").hidden = true
+  $("share").hidden = remote
+  const items = await service.list()
+  if (client !== service) return
+  cache = items
+  shared = !draft
+  if (!restored) message("Connected. Only versions you explicitly share will be uploaded.")
+  await refresh()
 }
 $("project").value = localStorage.getItem("uikb-project") || ""
 $("key").value = localStorage.getItem("uikb-key") || ""
-$("logout").onclick = guard(async () => {
-  const old = client
+async function disconnect() {
   client = null
   shared = false
   cache = []
@@ -286,6 +305,13 @@ $("logout").onclick = guard(async () => {
   $("account").textContent = "Local library"
   message("Disconnected from shared library.")
   await refresh()
+}
+watchSession((id) => {
+  if (client && client.sessionId !== id) guard(disconnect)()
+})
+$("logout").onclick = guard(async () => {
+  const old = client
+  await disconnect()
   await old.logout()
 })
 $("share").onclick = guard(async () => {

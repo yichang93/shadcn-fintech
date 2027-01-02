@@ -126,3 +126,81 @@ test("Shared storage uses member auth, uploads a private PNG and compensates for
   await assert.rejects(client.share(item), /403/)
   assert(cleaned)
 })
+
+test("Remembered sessions rotate once across tabs, forget on logout and never persist passwords", async (t) => {
+  const { restore } = await import("../extensions/uikb/shared.mjs")
+  const data = {}
+  let refreshes = 0,
+    revoked = false,
+    offline = false
+  const previous = globalThis.chrome
+  globalThis.chrome = {
+    storage: {
+      local: {
+        async setAccessLevel({ accessLevel }) {
+          assert.equal(accessLevel, "TRUSTED_CONTEXTS")
+        },
+        async get() {
+          return structuredClone(data)
+        },
+        async set(values) {
+          Object.assign(data, structuredClone(values))
+        },
+        async remove(key) {
+          delete data[key]
+        },
+      },
+    },
+  }
+  t.after(() => {
+    if (previous) globalThis.chrome = previous
+    else delete globalThis.chrome
+  })
+  const login = [
+    "https://example.supabase.co",
+    "sb_publishable_demo",
+    "member@example.invalid",
+    "private-pass",
+  ]
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url.includes("grant_type=")) {
+      if (url.includes("refresh_token")) {
+        if (offline) throw Error("Offline")
+        if (revoked) return new Response(null, { status: 400 })
+        assert.equal(JSON.parse(options.body).refresh_token, "refresh-" + refreshes)
+        refreshes++
+      }
+      return Response.json({
+        access_token: "token-" + refreshes,
+        refresh_token: "refresh-" + refreshes,
+        user: { id: "member" },
+        expires_in: 3600,
+      })
+    }
+    assert.equal(options.headers.Authorization, "Bearer token-" + refreshes)
+    return Response.json(url.includes("members") ? [{ user_id: "member" }] : [])
+  })
+  const old = await connect(...login, true)
+  assert(!JSON.stringify(data).includes(login[3]))
+  const saved = () => Object.values(data)[0]
+  saved().expires = 1
+  const [a, b] = await Promise.all([restore(), restore()])
+  assert.equal(refreshes, 1)
+  assert.equal(a.email, login[2])
+  await b.list()
+  await a.logout()
+  assert.equal(await restore(), null)
+  await assert.rejects(old.list(), /Sign in again/)
+  const temporary = await connect(...login, false)
+  await temporary.list()
+  assert.equal(await restore(), null)
+  await connect(...login, true)
+  saved().expires = 1
+  offline = true
+  await assert.rejects(restore(), /Offline/)
+  assert(saved())
+  offline = false
+  revoked = true
+  await assert.rejects(restore(), /Sign in again/)
+  assert.equal(await restore(), null)
+})

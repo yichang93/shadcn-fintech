@@ -237,3 +237,12 @@ summary {
   top: 12px;
   align-self: start;
 }
+.remember {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#remember {
+  width: auto;
+  margin: 0;
+}
