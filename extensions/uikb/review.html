@@ -9,11 +9,39 @@
   <body>
     <header>
       <div><strong>UIKB</strong> Screen references</div>
-      <span>Local library</span>
+      <span id="account">Local library</span>
     </header>
     <main>
       <aside>
+        <details id="setup">
+          <summary>Connect Supabase</summary>
+          <form id="login">
+            <label
+              >Project URL<input
+                id="project"
+                type="url"
+                placeholder="https://ref.supabase.co"
+                required
+            /></label>
+            <label>Publishable key<input id="key" placeholder="sb_publishable_…" required /></label>
+            <label>Email<input id="email" type="email" autocomplete="username" required /></label>
+            <label
+              >Password<input
+                id="password"
+                type="password"
+                autocomplete="current-password"
+                required
+            /></label>
+            <button>Sign in</button>
+          </form>
+        </details>
+        <button id="logout" hidden>Sign out</button>
         <h2>Saved screens</h2>
+        <div id="sources" hidden>
+          <button id="local">Local</button> <button id="team">Shared</button>
+          <button id="refresh" aria-label="Refresh shared library">↻</button>
+        </div>
+        <label id="history"><input type="checkbox" id="versions" /> Show older versions</label>
         <input
           id="find"
           type="search"
@@ -37,7 +65,8 @@
             <button type="button" id="discard">Discard</button>
           </form>
           <div id="exports" hidden>
-            <button id="json">Export JSON</button> <button id="png">Export PNG</button>
+            <button id="share" hidden>Share version</button><button id="json">Export JSON</button>
+            <button id="png">Export PNG</button>
             <button id="delete">Delete</button>
           </div>
           <h1 id="title"></h1>

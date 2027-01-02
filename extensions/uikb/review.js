@@ -1,3 +1,10 @@
+import { suggestLabels, identity, newest, rank } from "./references.mjs"
+import { connect } from "./shared.mjs"
+let client,
+  shared = false,
+  remote = false,
+  cache = [],
+  generation = 0
 const $ = (id) => document.getElementById(id)
 const message = (text) => ($("message").textContent = text)
 const database = new Promise((resolve, reject) => {
@@ -35,22 +42,49 @@ function guard(fn) {
   }
 }
 async function refresh() {
-  const items = await tx("readonly", (index) => index.getAll())
+  const seq = ++generation
+  const items = shared ? cache : await tx("readonly", (index) => index.getAll())
+  if (seq !== generation) return
+  $("local").setAttribute("aria-current", String(!shared))
+  $("team").setAttribute("aria-current", String(shared))
   const search = $("find").value.toLowerCase().trim()
   $("list").replaceChildren()
-  for (const item of items.sort((a, b) => b.capturedAt.localeCompare(a.capturedAt))) {
-    if (!describe(item).toLowerCase().includes(search)) continue
+  const latest = new Set()
+  const options = [...items]
+    .sort(newest)
+    .map((item) => {
+      const key = identity(item),
+        older = latest.has(key)
+      latest.add(key)
+      return { ...item, older }
+    })
+    .filter((item) => !item.older || $("versions").checked)
+  const direct = options.filter(
+    (x) =>
+      describe(x).toLowerCase().includes(search) ||
+      [x.flow, x.screen, x.state].join(" ").toLowerCase().includes(search)
+  )
+  const related = direct.length === 0 && search
+  const results = related ? rank(search, options).slice(0, 5) : direct
+  if (related && results.length) $("list").textContent = "Related screens · confirm before opening"
+  for (const item of results) {
     const button = document.createElement("button")
     button.textContent = describe(item)
     const detail = document.createElement("small")
-    detail.textContent = item.viewport.width + " px · " + stamp(item)
+    detail.textContent =
+      (item.older ? "Earlier · " : "Latest · ") + item.viewport.width + " px · " + stamp(item)
     button.append(detail)
     button.setAttribute("aria-current", String(item.id === current?.id))
     button.onclick = guard(async () => {
+      if (related && !confirm("Use this suggested screen? " + describe(item))) return
       if (draft && !confirm("Discard this unsaved capture?")) return
-      const saved = await tx("readonly", (_, store) => store.get(item.id))
+      const fromTeam = shared
+      const saved = fromTeam
+        ? await client.load(item.id)
+        : await tx("readonly", (_, store) => store.get(item.id))
+      if (seq !== generation) return
       if (!saved) throw Error("This reference was deleted. Refresh the library.")
-      show(saved, false)
+      show(saved, false, fromTeam)
       await refresh()
     })
     $("list").append(button)
@@ -83,7 +117,7 @@ function renderTree() {
         box.hidden = !node.bounds
         if (node.bounds) {
           const [x, y, w, h] = node.bounds
-          const { width, height } = current.viewport
+          const { width, height } = current.page || current.viewport
           Object.assign(box.style, {
             left: (100 * x) / width + "%",
             top: (100 * y) / height + "%",
@@ -99,7 +133,11 @@ function renderTree() {
   visit(current.tree, 0)
   if (!$("nodes").childElementCount) $("nodes").textContent = "No matching nodes."
 }
-function show(item, isDraft) {
+function show(item, isDraft, fromTeam = false) {
+  remote = fromTeam
+  $("share").hidden = !client || remote
+  $("delete").hidden = remote
+  if (isDraft) for (const [key, value] of Object.entries(suggestLabels(item))) $(key).value = value
   current = item
   draft = isDraft
   $("editor").hidden = false
@@ -110,6 +148,7 @@ function show(item, isDraft) {
     item.source.origin + item.source.path,
     stamp(item),
     item.viewport.width + " × " + item.viewport.height,
+    item.page ? "Full page · " + item.page.height + " px high" : "Viewport only",
     item.nodeCount + " nodes",
     item.opaqueContent ? "Some content is opaque" : "",
   ]
@@ -120,8 +159,10 @@ function show(item, isDraft) {
   renderTree()
   message(
     draft
-      ? "Unsaved preview. Review the screen and give it a flow, page and state."
-      : "Saved in this browser profile."
+      ? "Unsaved preview. Check the suggested labels and the entire image before saving."
+      : remote
+        ? "Shared version · read only"
+        : "Saved in this browser profile."
   )
 }
 function clear() {
@@ -148,6 +189,7 @@ $("labels").onsubmit = (event) => {
       index.put(labels)
       store.put(saved)
     })
+    shared = false
     show(saved, false)
     await refresh()
   })()
@@ -195,3 +237,79 @@ guard(async () => {
   } else message(error || "Choose a saved version or click the extension on a demo screen.")
   await refresh()
 })()
+
+$("versions").onchange = guard(refresh)
+$("local").onclick = guard(async () => {
+  shared = false
+  await refresh()
+})
+$("team").onclick = guard(async () => {
+  shared = true
+  await refresh()
+})
+$("refresh").onclick = guard(async () => {
+  cache = await client.list()
+  shared = true
+  await refresh()
+})
+$("login").onsubmit = (event) => {
+  event.preventDefault()
+  guard(async () => {
+    const project = $("project").value.trim().replace(/\/$/, ""),
+      key = $("key").value.trim()
+    const password = $("password").value
+    $("password").value = ""
+    const service = await connect(project, key, $("email").value.trim(), password)
+    cache = await service.list()
+    client = service
+    $("account").textContent = project + " · " + client.email
+    $("logout").hidden = $("sources").hidden = false
+    $("setup").hidden = true
+    $("share").hidden = remote
+    shared = true
+    localStorage.setItem("uikb-project", project)
+    localStorage.setItem("uikb-key", key)
+    message("Connected. Only versions you explicitly share will be uploaded.")
+    await refresh()
+  })()
+}
+$("project").value = localStorage.getItem("uikb-project") || ""
+$("key").value = localStorage.getItem("uikb-key") || ""
+$("logout").onclick = guard(async () => {
+  const old = client
+  client = null
+  shared = false
+  cache = []
+  if (remote) clear()
+  $("logout").hidden = $("sources").hidden = $("share").hidden = true
+  $("setup").hidden = false
+  $("account").textContent = "Local library"
+  message("Disconnected from shared library.")
+  await refresh()
+  await old.logout()
+})
+$("share").onclick = guard(async () => {
+  if (!client || remote || draft || !current) return
+  if (
+    !confirm(
+      "Share the full screenshot, route and node tree with every UIKB member of " +
+        client.project +
+        "? Previous versions remain available."
+    )
+  )
+    return
+  const service = client,
+    record = current
+  $("share").disabled = true
+  try {
+    await service.share(record)
+    const items = await service.list()
+    if (service !== client) return
+    cache = items
+    shared = true
+    await refresh()
+    message("Shared " + describe(record) + ". Earlier versions are preserved.")
+  } finally {
+    $("share").disabled = false
+  }
+})

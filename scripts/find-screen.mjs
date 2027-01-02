@@ -1,3 +1,4 @@
+import { lookup } from "../extensions/uikb/references.mjs"
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
@@ -9,27 +10,27 @@ export function findScreen(folder, flow, screen, state, id) {
   for (const file of readdirSync(folder, { withFileTypes: true })) {
     if (!file.isFile() || !/^uikb-[a-f0-9-]{36}\.json$/.test(file.name)) continue
     const item = JSON.parse(readFileSync(join(folder, file.name), "utf8"))
-    if (item.schemaVersion !== 1 || file.name !== "uikb-" + item.id + ".json" || !item.tree)
-      continue
     if (
-      item.flow !== flow ||
-      item.screen !== screen ||
-      item.state !== state ||
-      (id && item.id !== id)
+      ![1, 2].includes(item.schemaVersion) ||
+      file.name !== "uikb-" + item.id + ".json" ||
+      !item.tree
     )
       continue
     const { capturedAt, viewport, source, brand, darkClass } = item
-    matches.push({ id: item.id, capturedAt, viewport, source, brand, darkClass, file: file.name })
+    matches.push({
+      flow: item.flow,
+      screen: item.screen,
+      state: item.state,
+      id: item.id,
+      capturedAt,
+      viewport,
+      source,
+      brand,
+      darkClass,
+      file: file.name,
+    })
   }
-  if (matches.length !== 1)
-    return {
-      action: "clarify",
-      reason: matches.length
-        ? "Choose a capture ID."
-        : "No exact match. Confirm the labels or capture this state.",
-      matches,
-    }
-  return { action: "inspect", reference: matches[0] }
+  return lookup(matches, { flow, screen, state }, id)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -3,6 +3,7 @@ export function snapshot() {
   const root = document.documentElement
   const width = innerWidth,
     height = innerHeight
+  const page = { width: root.clientWidth, height: Math.max(root.scrollHeight, root.clientHeight) }
   const hints = {
     input: "components-input",
     "select-trigger": "components-select",
@@ -30,7 +31,7 @@ export function snapshot() {
       rect.right > 0 &&
       rect.bottom > 0 &&
       rect.left < width &&
-      rect.top < height &&
+      rect.top < page.height &&
       css.visibility === "visible"
     if (visible && el.matches("input[type=password]"))
       throw Error("Visible password field. Use a screen without credentials.")
@@ -98,7 +99,9 @@ export function snapshot() {
       return { error: "This page is too complex for a reliable capture. Try a simpler view." }
     if (!tree) return { error: "No visible content found." }
     return {
-      schemaVersion: 1,
+      schemaVersion: 2,
+      page,
+      heading: short(document.querySelector("h1")?.innerText),
       source: { origin: location.origin, path: location.pathname },
       viewport: { width, height, scrollX, scrollY, devicePixelRatio },
       brand: short(root.dataset.brand),
